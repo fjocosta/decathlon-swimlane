@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Percurso da Encomenda mista · Decathlon</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --ink: #1a1a1f; --muted: #63636e; --line: #e4e4e8; --edge: #85858f; --plain-stroke: #b4b4bc;
+  --tint: #f5f5f7; --accent: #2a6fdb;
+  --glovo-f: #fff4d6; --glovo-s: #c99a00; --glovo-t: #5c4500;
+  --loja-f: #e7f1fb; --loja-s: #2a6fdb; --loja-t: #0c447c;
+  --est-f: #e6f4ea; --est-s: #2e8b57; --est-t: #14532d;
+  --ale-f: #fdecec; --ale-s: #d64545; --ale-t: #7a1f1f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #17171b; --ink: #ececf0; --muted: #a0a0ab; --line: #303037; --edge: #8b8b96; --plain-stroke: #5c5c66;
+    --tint: #212127; --accent: #7fb0f5;
+    --glovo-f: #3a2f0c; --glovo-s: #c99a00; --glovo-t: #f7dc8c;
+    --loja-f: #122b47; --loja-s: #5b97ee; --loja-t: #b9d6f8;
+    --est-f: #12301f; --est-s: #46a673; --est-t: #b3e3c6;
+    --ale-f: #3d1a1a; --ale-s: #d96060; --ale-t: #f5bcbc;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17171b; --ink: #ececf0; --muted: #a0a0ab; --line: #303037; --edge: #8b8b96; --plain-stroke: #5c5c66;
+  --tint: #212127; --accent: #7fb0f5;
+  --glovo-f: #3a2f0c; --glovo-s: #c99a00; --glovo-t: #f7dc8c;
+  --loja-f: #122b47; --loja-s: #5b97ee; --loja-t: #b9d6f8;
+  --est-f: #12301f; --est-s: #46a673; --est-t: #b3e3c6;
+  --ale-f: #3d1a1a; --ale-s: #d96060; --ale-t: #f5bcbc;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); overflow-x: clip;
+  font: 16px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1368px; margin: 0 auto; padding: 22px 24px 48px; }
+main:focus { outline: none; }
+a { color: var(--accent); }
+
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; color: var(--muted); min-height: 24px; margin-bottom: 14px; }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; }
+.crumbs [aria-current] { color: var(--ink); font-weight: 600; }
+.crumbs .up { margin-left: auto; color: var(--muted); font-size: 13px; }
+kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+
+h1 { font-size: clamp(21px, 2.3vw, 27px); line-height: 1.25; letter-spacing: -.01em; margin: 0 0 8px; font-weight: 650; text-wrap: balance; }
+h1:focus { outline: none; }
+.meta { font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+.meta b { color: var(--ink); font-weight: 600; }
+.lede { max-width: 74ch; margin: 0 0 8px; }
+.src { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+.hint { min-height: 24px; margin: 12px 0 2px; font-size: 14px; color: var(--muted); max-width: 110ch; }
+.scroller { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.scroller:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg.dia { display: block; width: 100%; height: auto; }
+
+.lane-sep { stroke: var(--line); stroke-width: 1; }
+.lane-t { font-size: 14px; font-weight: 600; fill: var(--ink); }
+.col-t { font-size: 14px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
+.col-s { font-size: 13px; fill: var(--muted); text-anchor: middle; }
+
+.edge { transition: opacity .15s; }
+.edge path.l { fill: none; stroke: var(--edge); stroke-width: 1.4; }
+.edge path.h { fill: var(--edge); }
+.edge.x path.l { stroke-dasharray: 5 4; }
+.edge rect { fill: var(--bg); }
+.edge text { font-size: 12.5px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+
+.node { transition: opacity .15s; }
+.node .b { stroke-width: 1.3; fill: var(--bg); stroke: var(--plain-stroke); transition: stroke-width .12s; }
+.node text { font-size: 13.5px; text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
+.node.glovo .b { fill: var(--glovo-f); stroke: var(--glovo-s); }
+.node.glovo text { fill: var(--glovo-t); font-weight: 600; }
+.node.destaque .b { fill: var(--loja-f); stroke: var(--loja-s); }
+.node.destaque text { fill: var(--loja-t); font-weight: 600; }
+.node.estafeta .b { fill: var(--est-f); stroke: var(--est-s); }
+.node.estafeta text { fill: var(--est-t); font-weight: 600; }
+.node.alerta .b { fill: var(--ale-f); stroke: var(--ale-s); }
+.node.alerta text { fill: var(--ale-t); }
+.node .tag { font-size: 11px; font-style: italic; font-weight: 400; fill: var(--muted); }
+.node .plus circle { fill: var(--ink); }
+.node .plus path { stroke: var(--bg); stroke-width: 1.5; }
+
+svg a { cursor: pointer; outline: none; }
+svg a:hover .b, svg a:focus-visible .b { stroke-width: 2.4; }
+svg a:focus-visible .b { stroke: var(--accent); }
+.dia.hl .edge:not(.on) { opacity: .22; }
+.dia.hl .node:not(.on) { opacity: .5; }
+.dia.hl .edge.on path.l { stroke: var(--ink); stroke-width: 1.8; }
+.dia.hl .edge.on path.h { fill: var(--ink); }
+.came .b { animation: came 1.3s ease-out; }
+@keyframes came { 0%, 45% { stroke-width: 4; stroke: var(--accent); } }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--muted); margin: 10px 0 0; padding: 0; list-style: none; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid; vertical-align: -1px; margin-right: 5px; }
+.legend .k-plus { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--ink); color: var(--bg); font-style: normal; font-size: 12px; line-height: 1; margin-right: 5px; vertical-align: 0; }
+.legend em { margin-right: 5px; color: var(--ink); }
+
+.note { border-left: 3px solid var(--ale-s); background: var(--tint); padding: 10px 14px; margin: 22px 0 0; max-width: 90ch; font-size: 15px; }
+.note b { font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 32px; margin: 28px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.facts h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+.facts ul { margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.facts li { padding: 2px 0; }
+.facts .hyp { font-size: 12px; font-style: italic; color: var(--muted); margin-left: 2px; }
+
+.flow { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; }
+.flow > div > span { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+.flow a { display: inline-block; margin-right: 14px; }
+.flow small { color: var(--muted); }
+
+.foot { margin-top: 34px; font-size: 13px; color: var(--muted); max-width: 95ch; }
+.foot p { margin: 0 0 4px; }
+
+.enter-down { animation: down .26s cubic-bezier(.2,.7,.2,1); }
+.enter-up { animation: up .22s ease-out; }
+@keyframes down { from { opacity: 0; transform: scale(.9); } }
+@keyframes up { from { opacity: 0; transform: scale(1.03); } }
+@media (prefers-reduced-motion: reduce) {
+  .enter-down, .enter-up, .came .b { animation: none; }
+  .edge, .node, .node .b { transition: none; }
+}
+@media (max-width: 640px) {
+  main { padding: 14px 16px 36px; }
+  .crumbs .up { display: none; }
+}
+</style>
+</head>
+<body>
+<main id="app" tabindex="-1"></main>
+
+<script>
+/* Dados -------------------------------------------------------------------
+   Cada página tem um diagrama em faixas. As chaves de faixa mantêm o mesmo
+   significado em todos os níveis: w site e armazém Decathlon (verde), l loja
+   Decathlon (azul), v vendedor externo do Marketplace (amarelo); as restantes
+   ficam sem cor.
+   Caixa: [id, faixa, coluna, texto, {to: página, h: 1 (hipótese), s: 'd'|'p', c: classe}]
+   Ligação: [de, para, {x: 1 (exceção), t: rótulo, r: rota, dy, dyb, dx, dxb, lt}]
+   Em facts, um item começado por ~ é hipótese (sem fonte pública).          */
+
+const L = {
+  c: 'Cliente', w: 'Site e app\nDecathlon', l: 'Loja\nDecathlon', p: 'Stock e ERP\nDecathlon',
+  v: 'Vendedor\nexterno', m: 'Apoio\nao cliente',
+  t: 'Etiqueta e\nleitor RFID', s: 'Sistema\nde stock', k: 'Decisão'
+};
+const lanes = (...k) => Object.fromEntries(k.map(x => [x, L[x] || x]));
+const ALE = { c: 'alerta' };
+
+const PAGES = {
+  root: {
+    title: 'Uma encomenda mista na Decathlon só fecha quando a loja, o vendedor externo e o site concordam sobre o mesmo pedido',
+    d: {
+      lanes: lanes('c', 'w', 'l', 'p', 'v', 'm'),
+      cols: [['Passo 1', 'Pedido'], ['Passo 2', 'Reserva'], ['Passo 3', 'Preparação'],
+             ['Passo 4', 'Confirmação'], ['Passo 5', 'Entrega'], ['Passo 6', 'Fecho']],
+      nodes: [
+        ['c1', 'c', 0, 'Escolhe ténis\n+ colete e paga'],
+        ['w1', 'w', 0, 'Cria a encomenda\ne cobra'],
+        ['p1', 'p', 1, 'Reserva o stock\nda loja (RFID)'],
+        ['l1', 'l', 2, 'Picking e aviso\n«pronto»'],
+        ['v1', 'v', 2, 'Recebe a ordem\ndo colete\n(via Mirakl)', { h: 1 }],
+        ['v2', 'v', 3, 'Vendedor\nconfirma?', { s: 'd', h: 1 }],
+        ['c2', 'c', 4, 'Levanta os\nténis em loja'],
+        ['l2', 'l', 4, 'Entrega os ténis\ne confirma'],
+        ['p2', 'p', 4, 'Baixa o stock\nda loja'],
+        ['v3', 'v', 4, 'Expede o colete\n(transportadora)', { h: 1 }],
+        ['x1', 'm', 4, 'Artigo cancelado\napós o pagamento', { c: 'alerta', h: 1 }],
+        ['w2', 'w', 5, 'Confirmação\nde Envio'],
+        ['c3', 'c', 5, 'Recebe o aviso\ne o colete', { h: 1 }],
+        ['m1', 'm', 5, 'Reembolsa o\nartigo e regista', { h: 1 }]
+      ],
+      edges: [
+        ['c1', 'w1'], ['w1', 'p1', { r: 'hv' }], ['w1', 'v1'], ['p1', 'l1', { r: 'hv' }],
+        ['l1', 'c2', { dy: -10, t: 'aviso', lt: .25 }], ['l1', 'l2', { dy: 10 }], ['c2', 'l2'], ['l2', 'p2'],
+        ['v1', 'v2'], ['v2', 'v3', { t: 'sim' }], ['v2', 'x1', { x: 1, t: 'não', r: 'vh' }],
+        ['v3', 'w2'], ['w2', 'c3'], ['x1', 'm1']
+      ]
+    }
+  },
+
+  /* Pedido ---------------------------------------------------------------- */
+  w1: {
+    parent: 'root', title: 'Cria a encomenda e cobra', who: 'Site e app Decathlon', stage: 'Pedido', src: 'Condições Gerais de Venda, decathlon.pt',
+    sum: 'O Rui paga num só checkout um par de ténis vendido pela Decathlon e um colete de um vendedor externo. As Condições Gerais preveem estas encomendas mistas e dizem que o contrato só fica formalizado com a Confirmação de Envio.',
+    d: {
+      lanes: lanes('c', 'w'),
+      nodes: [
+        ['a', 'c', 0, 'Escolhe recolha\nem loja (site\nou app)', { h: 1 }],
+        ['b', 'w', 0, 'Valida o\ncarrinho misto'],
+        ['c', 'w', 1, 'Cobra tudo num\nsó pagamento', { h: 1 }],
+        ['d', 'w', 2, 'Cria a encomenda\ncom artigos por\nvendedor', { h: 1 }]
+      ],
+      edges: [['a', 'b'], ['b', 'c'], ['c', 'd']]
+    },
+    note: ['Por testar.', 'O cliente pode encomendar pelo site ou pela app; assumimos que ambos usam o mesmo sistema de encomendas (hipótese). Falta confirmar, no site e na app, se, com um artigo de loja e um de vendedor externo no mesmo carrinho, o checkout deixa escolher a recolha em loja só para os artigos da Decathlon. Nenhuma página oficial consultada o afirma nem o exclui.'],
+    facts: [
+      ['Entra', ['Carrinho com artigos Decathlon e de terceiros', 'Escolha de recolha ou entrega']],
+      ['Sai', ['Encomenda com os artigos agrupados por vendedor', '~Um só pagamento para todos os artigos']],
+      ['Decisão que alimenta', ['Aceitar o pedido e dividir a execução (operacional)']]
+    ]
+  },
+
+  /* Reserva ---------------------------------------------------------------- */
+  p1: {
+    parent: 'root', title: 'Reserva o stock da loja (RFID)', who: 'Stock e ERP Decathlon', stage: 'Reserva', src: 'Chain Store Age (2019); RFID Journal; Sensormatic',
+    sum: 'Para os ténis, o sistema consulta o inventário da loja, que se apoia em leituras RFID. É esta fiabilidade do stock que sustenta o Click & Collect da Decathlon.',
+    d: {
+      lanes: lanes('w', 'p'),
+      nodes: [
+        ['a', 'w', 0, 'Pede o stock\nda loja'],
+        ['b', 'p', 0, 'Consulta o\ninventário', { to: 'rfid' }],
+        ['q', 'p', 1, 'Há stock?', { s: 'd' }],
+        ['r', 'p', 2, 'Reserva o\nartigo', { h: 1 }],
+        ['o', 'w', 2, 'Não oferece\nrecolha em loja']
+      ],
+      edges: [['a', 'b'], ['b', 'q'], ['q', 'r', { t: 'sim' }], ['q', 'o', { x: 1, t: 'não' }]]
+    },
+    facts: [
+      ['Entra', ['Pedido de recolha em loja', 'Inventário da loja']],
+      ['Sai', ['Artigo reservado, ou recolha em loja indisponível']],
+      ['Decisão que alimenta', ['Prometer a recolha em loja (operacional)', '~Quanto stock manter por loja (tático)']]
+    ],
+    also: [['rfid', 'Como chega o stock ao sistema? Do dispositivo à decisão']]
+  },
+  rfid: {
+    parent: 'p1', title: 'Do dispositivo à decisão', who: 'IoT na loja', stage: 'Aula 5', src: 'Chain Store Age (2019); RFID Journal; Sensormatic, Decathlon Brasil',
+    sum: 'Os artigos de marca própria trazem etiqueta RFID desde 2019. Os leitores contam as etiquetas, o sistema atualiza o inventário e o inventário decide se o artigo pode ser reservado.',
+    d: {
+      lanes: lanes('t', 's', 'k'),
+      nodes: [
+        ['a', 't', 0, 'Etiqueta UHF\nno artigo'],
+        ['b', 't', 1, 'Leitor lê as\netiquetas'],
+        ['c', 's', 2, 'Atualiza o\ninventário', { h: 1 }],
+        ['d', 'k', 3, 'Reserva ou\nreposição', { h: 1 }]
+      ],
+      edges: [['a', 'b'], ['b', 'c'], ['c', 'd']]
+    },
+    note: ['Fonte e limite.', 'Os ganhos que se citam do RFID (por exemplo, +3 pontos percentuais de exatidão e +38% de produtividade de contagem na Decathlon Brasil) vêm de um caso de estudo do fornecedor Sensormatic. Não são dados internos da Decathlon.'],
+    facts: [
+      ['Entra', ['Etiquetas nos artigos de marca própria']],
+      ['Sai', ['Inventário atualizado por loja']],
+      ['Decisão que alimenta', ['Reservar um artigo ou repor stock (operacional)']]
+    ]
+  },
+
+  /* Preparação -------------------------------------------------------------- */
+  l1: {
+    parent: 'root', title: 'Picking e aviso «pronto»', who: 'Loja Decathlon', stage: 'Preparação', src: 'Click & Recolha, suporte.decathlon.pt (atualizado em 29/10/2026)',
+    sum: 'A loja prepara os ténis e marca a encomenda como pronta. O cliente tem 48 horas para levantar um artigo de stock em loja (5 dias se vier do armazém).',
+    d: {
+      lanes: lanes('w', 'l', 'p'),
+      nodes: [
+        ['a', 'p', 0, 'Envia a ordem\nde preparação', { h: 1 }],
+        ['b', 'l', 1, 'Procura o artigo\ne confirma'],
+        ['q', 'l', 2, 'Encontrou?', { s: 'd' }],
+        ['r', 'l', 3, 'Embala e marca\n«pronto»'],
+        ['s', 'w', 3, 'Avisa o cliente\n(48 h)'],
+        ['o', 'p', 3, 'Corrige o stock\nno sistema', { h: 1 }]
+      ],
+      edges: [['a', 'b'], ['b', 'q'], ['q', 'r', { t: 'sim' }], ['r', 's'], ['q', 'o', { x: 1, t: 'não' }]]
+    },
+    facts: [
+      ['Entra', ['Reserva do artigo', 'Ordem de preparação']],
+      ['Sai', ['Encomenda «pronta»', 'Aviso ao cliente com o prazo de levantamento']],
+      ['Decisão que alimenta', ['Libertar o artigo para levantamento (operacional)']]
+    ]
+  },
+  v1: {
+    parent: 'root', title: 'Recebe a ordem do colete (via Mirakl)', who: 'Vendedor externo', stage: 'Preparação', src: 'Mirakl (blog); decathlon.pt/mp',
+    sum: 'O colete não sai do stock da Decathlon. A ordem segue para o vendedor externo através da plataforma de Marketplace, a Mirakl, que a Decathlon usa em vários países.',
+    d: {
+      lanes: lanes('w', 'v'),
+      nodes: [
+        ['a', 'w', 0, 'Envia a ordem\nao vendedor', { h: 1 }],
+        ['b', 'v', 1, 'Recebe a ordem\nna Mirakl'],
+        ['c', 'v', 2, 'Confere o stock\nprópio', { h: 1 }]
+      ],
+      edges: [['a', 'b'], ['b', 'c']]
+    },
+    facts: [
+      ['Entra', ['Ordem do artigo para o vendedor']],
+      ['Sai', ['Ordem na plataforma do vendedor']],
+      ['Decisão que alimenta', ['Aceitar ou recusar o artigo (operacional)']],
+      ['Pressupostos', ['~A forma como o stock do vendedor chega ao site (lote ou API)']]
+    ]
+  },
+
+  /* Confirmação -------------------------------------------------------------- */
+  v2: {
+    parent: 'root', title: 'O vendedor confirma?', who: 'Vendedor externo', stage: 'Confirmação', src: 'Condições Gerais de Venda, decathlon.pt',
+    sum: 'Enquanto o vendedor não expede, o contrato desse artigo não existe. Se o artigo afinal não estiver disponível, a compra pode cair depois de o cliente já ter pago.',
+    d: {
+      lanes: lanes('v', 'm'),
+      nodes: [
+        ['a', 'v', 0, 'Verifica o\nstock real', { h: 1 }],
+        ['q', 'v', 1, 'Tem o artigo?', { s: 'd' }],
+        ['r', 'v', 2, 'Aceita e\nprepara'],
+        ['x', 'm', 2, 'Cancela\no artigo', ALE]
+      ],
+      edges: [['a', 'q'], ['q', 'r', { t: 'sim' }], ['q', 'x', { x: 1, t: 'não', r: 'vh' }]]
+    },
+    note: ['Condições Gerais.', '«O contrato de compra e venda entre a Decathlon e o Cliente apenas ficará formalizado com a comunicação da Confirmação de Envio.» A verificação de stock pelo vendedor após o pagamento é uma hipótese de trabalho.'],
+    facts: [
+      ['Entra', ['Ordem recebida na Mirakl']],
+      ['Sai', ['Artigo aceite ou cancelado']],
+      ['Decisão que alimenta', ['Expedir ou cancelar (operacional)']]
+    ],
+    also: [['x1', 'E se o vendedor cancelar depois do pagamento?']]
+  },
+  w2: {
+    parent: 'root', title: 'Confirmação de Envio', who: 'Site e app Decathlon', stage: 'Fecho', src: 'Condições Gerais de Venda, decathlon.pt',
+    sum: 'A Confirmação de Envio é o momento em que o contrato desse artigo fica formalizado. Como cada vendedor expede por si, as entregas podem ser parciais e chegar em datas diferentes.',
+    d: {
+      lanes: lanes('c', 'w', 'v'),
+      nodes: [
+        ['a', 'v', 0, 'Expede e\ninforma o site', { h: 1 }],
+        ['b', 'w', 1, 'Emite a\nConfirmação\nde Envio'],
+        ['c', 'w', 2, 'Formaliza o\ncontrato do artigo'],
+        ['d', 'c', 2, 'Recebe o aviso']
+      ],
+      edges: [['a', 'b'], ['b', 'c'], ['b', 'd']]
+    },
+    note: ['Condições Gerais.', 'Só o vendedor é parte contratante dos seus artigos, e a Decathlon é o ponto de contacto no pós-venda. Se não houver solução em 12 dias úteis, a Decathlon pode atuar em nome do vendedor. Este último ponto vem de um resumo automático da página e convém confirmá-lo no texto.'],
+    facts: [
+      ['Entra', ['Expedição do vendedor']],
+      ['Sai', ['Contrato formalizado por artigo', 'Aviso ao cliente']],
+      ['Decisão que alimenta', ['Dar o artigo como cumprido (operacional)']]
+    ]
+  },
+
+  /* Falha -------------------------------------------------------------------- */
+  x1: {
+    parent: 'root', title: 'Artigo cancelado após o pagamento', who: 'Apoio ao cliente', stage: 'Falha', src: 'Hipótese de trabalho; reclamações públicas (Portal da Queixa, DECO Proteste)',
+    sum: 'O colete é cancelado quando o Rui já pagou tudo e já se organizou para ir buscar os ténis. Fica com meia encomenda, e o apoio tem de reembolsar o artigo e explicar o que se passou.',
+    d: {
+      lanes: lanes('c', 'w', 'm'),
+      nodes: [
+        ['a', 'w', 0, 'Recebe o\ncancelamento', { h: 1 }],
+        ['b', 'm', 1, 'Abre incidência\ne contacta', { h: 1 }],
+        ['c', 'c', 2, 'Fica com meia\nencomenda'],
+        ['d', 'm', 2, 'Reembolsa\no artigo', { h: 1 }],
+        ['e', 'c', 3, 'Mantém ou\ndevolve os ténis'],
+        ['f', 'w', 3, 'Proposta:\nvalidar antes\nde cobrar', { to: 'melhoria' }]
+      ],
+      edges: [['a', 'b'], ['b', 'c'], ['b', 'd'], ['d', 'e'], ['d', 'f']]
+    },
+    note: ['Facto e hipótese.', 'Há reclamações públicas de clientes sobre encomendas divididas e atrasos. O cancelamento de um artigo de Marketplace depois do pagamento é o cenário que escolhemos para o modelo, e não um caso comprovado da Decathlon.'],
+    facts: [
+      ['Entra', ['Cancelamento do artigo pelo vendedor']],
+      ['Sai', ['Reembolso do artigo', 'Cliente informado']],
+      ['Indicadores a acompanhar', ['Taxa de cancelamento de artigos Marketplace após o pagamento', 'Tempo até ao reembolso']],
+      ['Decisão que alimenta', ['Rever as regras e os SLA com os vendedores (estratégica)']]
+    ],
+    also: [['melhoria', 'Proposta: validar o stock do vendedor antes de cobrar']]
+  },
+  melhoria: {
+    parent: 'x1', title: 'Proposta: validar o stock do vendedor antes de cobrar', who: 'Proposta de melhoria', stage: 'Aula 6', src: 'Proposta do grupo (não é o processo atual)',
+    sum: 'Em vez de cobrar e só depois saber se o vendedor tem o artigo, o site pede ao vendedor uma reserva em tempo real. Se não houver reserva, avisa o cliente antes de pagar e propõe alternativa.',
+    d: {
+      lanes: lanes('c', 'w', 'v'),
+      nodes: [
+        ['a', 'c', 0, 'Escolhe\nos artigos'],
+        ['b', 'w', 1, 'Pede reserva\nem tempo real', { h: 1 }],
+        ['q', 'v', 2, 'Reserva\nconfirmada?', { s: 'd' }],
+        ['r', 'w', 3, 'Cobra e cria\na encomenda'],
+        ['o', 'c', 3, 'Vê o aviso\nantes de pagar']
+      ],
+      edges: [['a', 'b'], ['b', 'q'], ['q', 'r', { t: 'sim' }], ['q', 'o', { x: 1, t: 'não' }]]
+    },
+    note: ['Proposta.', 'Alternativas rejeitadas: manter as atualizações de stock em lote, porque perpetuam o desfasamento; e passar o stock dos vendedores para armazéns próprios, por inviabilidade económica. Riscos: dependência da Mirakl e baixa maturidade técnica de pequenos vendedores.'],
+    facts: [
+      ['Entra', ['Reserva pedida ao vendedor antes do pagamento']],
+      ['Sai', ['Cobrança só com o artigo reservado']],
+      ['Indicadores', ['Taxa de cancelamento após o pagamento', 'Tempo até ao reembolso', 'NPS das entregas Marketplace']],
+      ['Riscos', ['Vendor lock-in na Mirakl', 'Vendedores sem capacidade de integrar APIs']]
+    ]
+  }
+};
+
+for (const n of PAGES.root.d.nodes) if (PAGES[n[0]]) n[4] = { ...n[4], to: n[0] };
+
+/* Desenho ----------------------------------------------------------------- */
+const G = { laneW: 124, w: 150, gap: 42, laneH: 108, head: 56, chan: 42, boxH: 78, diaH: 92, pillH: 54, line: 18 };
+const CLASS_BY_LANE = { v: 'glovo', w: 'estafeta', l: 'destaque' };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const colX = (d, i) => G.laneW + i * (G.w + G.gap) + Object.entries(d.wide || {}).reduce((sum, [c, extra]) => sum + (i >= +c ? extra : 0), 0);
+
+function layout(d) {
+  const keys = Object.keys(d.lanes);
+  const nCols = Math.max(...d.nodes.map(n => n[2])) + 1;
+  const top = d.cols ? G.head : 6;
+  const hasChan = d.edges.some(e => e[2] && e[2].r === 'chan');
+  const chanBase = colX(d, nCols - 1) + G.w;
+  const width = chanBase + (hasChan ? G.chan : 6);
+  const height = top + keys.length * G.laneH + 4;
+  const nodes = {};
+  for (const [id, lane, col, label, o = {}] of d.nodes) {
+    const h = o.s === 'd' ? G.diaH : o.s === 'p' ? G.pillH : G.boxH;
+    const x = colX(d, col);
+    const cy = top + keys.indexOf(lane) * G.laneH + G.laneH / 2;
+    nodes[id] = { id, lane, col, label, ...o, hyp: o.h, x, cy, h, cx: x + G.w / 2, left: x, right: x + G.w, top: cy - h / 2, bot: cy + h / 2,
+                  cls: o.c || CLASS_BY_LANE[lane] || '' };
+  }
+  return { keys, nCols, top, width, height, nodes, chanBase };
+}
+
+function route(A, B, o, L) {
+  const { r, dy = 0, dyb = 0, dx = 0, dxb = 0 } = o;
+  if (r === 'chan') {
+    const x = L.chanBase + o.chan;
+    return [[A.right, A.cy + dy], [x, A.cy + dy], [x, B.cy], [B.right, B.cy]];
+  }
+  if (r === 'hv') {
+    const y = A.cy + dy, x = B.cx + dxb;
+    return [[A.right, y], [x, y], [x, B.cy > A.cy ? B.top : B.bot]];
+  }
+  if (r === 'vh') {
+    const x = A.cx + dx, y = B.cy + dyb;
+    return [[x, B.cy < A.cy ? A.top : A.bot], [x, y], [B.col >= A.col ? B.left : B.right, y]];
+  }
+  if (A.lane === B.lane) {
+    const y = A.cy + dy;
+    return B.col > A.col ? [[A.right, y], [B.left, y]] : [[A.left, y], [B.right, y]];
+  }
+  if (A.col === B.col) {
+    const down = B.cy > A.cy;
+    return [[A.cx + dx, down ? A.bot : A.top], [A.cx + dx, down ? B.top : B.bot]];
+  }
+  const x = B.left - G.gap / 2;
+  return [[A.right, A.cy + dy], [x, A.cy + dy], [x, B.cy + dyb], [B.left, B.cy + dyb]];
+}
+
+function polyline(pts, rad = 6) {
+  let s = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i - 1], [x, y] = pts[i], [nx, ny] = pts[i + 1];
+    const a = Math.min(rad, Math.hypot(x - px, y - py) / 2), b = Math.min(rad, Math.hypot(nx - x, ny - y) / 2);
+    const ux = Math.sign(x - px), uy = Math.sign(y - py), vx = Math.sign(nx - x), vy = Math.sign(ny - y);
+    s += `L${x - ux * a} ${y - uy * a}Q${x} ${y} ${x + vx * b} ${y + vy * b}`;
+  }
+  const [lx, ly] = pts[pts.length - 1];
+  return s + `L${lx} ${ly}`;
+}
+
+function arrowHead(pts) {
+  const [px, py] = pts[pts.length - 2], [x, y] = pts[pts.length - 1];
+  const ux = Math.sign(x - px), uy = Math.sign(y - py), n = 7, w = 3.8;
+  return `M${x} ${y}L${x - ux * n - uy * w} ${y - uy * n - ux * w}L${x - ux * n + uy * w} ${y - uy * n + ux * w}Z`;
+}
+
+function edgeLabel(pts, o) {
+  let best = 0, len = -1;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+    if (l > len) { len = l; best = i; }
+  }
+  const f = o.lt ?? .5, [ax, ay] = pts[best], [bx, by] = pts[best + 1];
+  const x = ax + (bx - ax) * f, y = ay + (by - ay) * f, w = o.t.length * 6.4 + 10;
+  if (ax === bx && len < 44) return `<text x="${x + 8 + w / 2 - 5}" y="${y}">${esc(o.t)}</text>`;
+  return `<rect x="${x - w / 2}" y="${y - 9}" width="${w}" height="18" rx="3"/><text x="${x}" y="${y}">${esc(o.t)}</text>`;
+}
+
+function nodeSvg(n) {
+  const lines = n.label.split('\n');
+  const y0 = n.cy - (lines.length - 1) * G.line / 2;
+  const text = lines.map((t, i) => `<text x="${n.cx}" y="${y0 + i * G.line}">${esc(t)}</text>`).join('');
+  let shape;
+  if (n.s === 'd') shape = `<path class="b" d="M${n.cx} ${n.top}L${n.right} ${n.cy}L${n.cx} ${n.bot}L${n.left} ${n.cy}Z"/>`;
+  else shape = `<rect class="b" x="${n.x}" y="${n.top}" width="${G.w}" height="${n.h}" rx="${n.s === 'p' ? n.h / 2 : 9}"/>`;
+  const hyp = n.hyp ? `<text class="tag" x="${n.s === 'd' ? n.cx : n.x + 11}" y="${n.s === 'd' ? n.top + 15 : n.top + 12}">h</text>` : '';
+  const px = n.s === 'd' ? n.cx + 36 : n.right - 3, py = n.s === 'd' ? n.top + 18 : n.top + 3;
+  const plus = n.to ? `<g class="plus"><circle cx="${px}" cy="${py}" r="8"/><path d="M${px - 3.6} ${py}H${px + 3.6}M${px} ${py - 3.6}V${py + 3.6}"/></g>` : '';
+  const inner = shape + text + hyp + plus;
+  const body = n.to
+    ? `<a href="#/${n.to}" data-to="${n.to}" aria-label="${esc(n.label.replace(/\n/g, ' '))}: abrir detalhe">${inner}</a>`
+    : inner;
+  return `<g class="node ${n.cls}" data-id="${n.id}">${body}</g>`;
+}
+
+function diagramSvg(d) {
+  const L = layout(d);
+  const nodes = L.nodes;
+  let s = '';
+  L.keys.forEach((k, i) => {
+    const y = L.top + i * G.laneH;
+    if (i) s += `<line class="lane-sep" x1="0" x2="${L.width}" y1="${y}" y2="${y}"/>`;
+    const parts = d.lanes[k].split('\n'), cy = y + G.laneH / 2 - (parts.length - 1) * 9;
+    s += parts.map((p, j) => `<text class="lane-t" x="0" y="${cy + j * 18}" dominant-baseline="central">${esc(p)}</text>`).join('');
+  });
+  (d.cols || []).forEach((c, i) => {
+    const x = colX(d, i) + G.w / 2;
+    s += `<text class="col-t" x="${x}" y="18">${esc(c[0])}</text><text class="col-s" x="${x}" y="38">${esc(c[1])}</text>`;
+  });
+  for (const [a, b, o = {}] of d.edges) {
+    const pts = route(nodes[a], nodes[b], o, L);
+    s += `<g class="edge${o.x ? ' x' : ''}" data-a="${a}" data-b="${b}"><path class="l" d="${polyline(pts)}"/><path class="h" d="${arrowHead(pts)}"/>${o.t ? edgeLabel(pts, o) : ''}</g>`;
+  }
+  s += Object.values(nodes).map(nodeSvg).join('');
+  const minW = Math.round(L.width * .72);
+  return `<svg class="dia" viewBox="0 -2 ${L.width} ${L.height + 2}" style="max-width:${L.width}px;min-width:${minW}px" role="group" aria-label="Diagrama de atividades">${s}</svg>`;
+}
+
+/* Páginas ----------------------------------------------------------------- */
+const app = document.getElementById('app');
+let current = null;
+let origin = null;
+
+const firstSentence = s => (s || '').split(/(?<=[.!?])\s/)[0];
+const depth = id => { let n = 0; for (let p = PAGES[id]; p && p.parent; p = PAGES[p.parent]) n++; return n; };
+
+function pathOf(id) {
+  const out = [];
+  for (let k = id; k; k = PAGES[k].parent) out.unshift(k);
+  return out;
+}
+
+function crumbs(id) {
+  const items = pathOf(id).map((k, i, all) => {
+    const label = k === 'root' ? 'Percurso' : PAGES[k].title;
+    return i === all.length - 1
+      ? `<span aria-current="page">${esc(label)}</span>`
+      : `<a href="#/${k === 'root' ? '' : k}">${esc(label)}</a><span aria-hidden="true">›</span>`;
+  }).join('');
+  return `<nav class="crumbs" aria-label="Caminho">${items}${id === 'root' ? '' : '<span class="up"><kbd>Esc</kbd> para subir</span>'}</nav>`;
+}
+
+function legend(d) {
+  const items = [];
+  const has = f => d.nodes.some(n => f(n[4] || {}));
+  const cls = new Set(Object.values(layout(d).nodes).map(n => n.cls));
+  if (has(o => o.to)) items.push('<li><span class="k-plus" aria-hidden="true">+</span>abre outro diagrama</li>');
+  if (cls.has('glovo')) items.push('<li><i style="background:var(--glovo-f);border-color:var(--glovo-s)"></i>Vendedor externo (Marketplace)</li>');
+  if (cls.has('destaque')) items.push('<li><i style="background:var(--loja-f);border-color:var(--loja-s)"></i>Loja Decathlon</li>');
+  if (cls.has('estafeta')) items.push('<li><i style="background:var(--est-f);border-color:var(--est-s)"></i>Site e armazém Decathlon</li>');
+  if (cls.has('alerta')) items.push('<li><i style="background:var(--ale-f);border-color:var(--ale-s)"></i>Exceção ou falha</li>');
+  if (has(o => o.h)) items.push('<li><em>h</em>hipótese: passo sem fonte pública</li>');
+  return `<ul class="legend">${items.join('')}</ul>`;
+}
+
+function neighbours(id) {
+  const parent = PAGES[PAGES[id].parent];
+  if (!parent) return { from: [], to: [] };
+  const nodes = parent.d.nodes.map(n => ({ id: n[0], to: n[4] && n[4].to }));
+  const me = nodes.find(n => n.to === id);
+  if (!me) return { from: [], to: [] };
+  const link = (other, o) => {
+    const t = nodes.find(n => n.id === other);
+    return t && t.to ? { to: t.to, x: o && o.x, t: o && o.t } : null;
+  };
+  return {
+    from: parent.d.edges.filter(e => e[1] === me.id).map(e => link(e[0], e[2])).filter(Boolean),
+    to: parent.d.edges.filter(e => e[0] === me.id).map(e => link(e[1], e[2])).filter(Boolean)
+  };
+}
+
+function flowNav(id) {
+  const { from, to } = neighbours(id);
+  if (!from.length && !to.length) return '';
+  const a = l => `<a href="#/${l.to}">${esc(PAGES[l.to].title)}</a>${l.x && l.t ? `<small>se ${esc(l.t)} </small>` : ''}`;
+  const col = (t, ls) => ls.length ? `<div><span>${t}</span>${ls.map(a).join('')}</div>` : '';
+  return `<nav class="flow" aria-label="Etapas ligadas">${col('Vem de', from)}${col('Segue para', to)}</nav>`;
+}
+
+function factsHtml(p) {
+  if (!p.facts) return '';
+  const li = t => t[0] === '~' ? `<li>${esc(t.slice(1))} <span class="hyp">h</span></li>` : `<li>${esc(t)}</li>`;
+  return `<section class="facts">${p.facts.map(([t, items]) => `<div><h2>${esc(t)}</h2><ul>${items.map(li).join('')}</ul></div>`).join('')}</section>`;
+}
+
+function pageHtml(id) {
+  const p = PAGES[id];
+  if (id === 'root') {
+    return `${crumbs(id)}
+      <h1 tabindex="-1">${esc(p.title)}</h1>
+      <p class="hint" id="hint" data-default="Clica numa caixa para ver as atividades que lá acontecem.">Clica numa caixa para ver as atividades que lá acontecem.</p>
+      <div class="scroller" tabindex="0" aria-label="Diagrama, desliza para ver tudo">${diagramSvg(p.d)}</div>
+      ${legend(p.d)}
+      <footer class="foot">
+        <p>ERP: Enterprise Resource Planning (Planeamento de Recursos Empresariais). RFID: Radio-Frequency Identification (identificação por radiofrequência). Tracejado: exceção.</p>
+        <p>Modelo ilustrativo. Públicos e confirmados: as Condições Gerais de Venda (encomendas mistas e Confirmação de Envio), os prazos de levantamento do Click &amp; Recolha, o Marketplace em Mirakl e o RFID nos artigos de marca própria. A forma como os sistemas se ligam e o cancelamento após o pagamento são hipóteses de trabalho, não informação da Decathlon.</p>
+      </footer>`;
+  }
+  const meta = [p.who && `<b>${esc(p.who)}</b>`, p.stage && esc(p.stage), p.when && esc(p.when)].filter(Boolean).join(' · ');
+  const hasDrill = p.d.nodes.some(n => n[4] && n[4].to);
+  const def = hasDrill ? 'As caixas com + abrem outro diagrama.' : '';
+  const also = (p.also || []).map(([to, t]) => `<p class="lede" style="margin-top:18px"><a href="#/${to}">${esc(t)}</a></p>`).join('');
+  return `${crumbs(id)}
+    <p class="meta">${meta}</p>
+    <h1 tabindex="-1">${esc(p.title)}</h1>
+    <p class="lede">${esc(p.sum)} <span class="src">Fonte: ${esc(p.src)}</span></p>
+    <p class="hint" id="hint" data-default="${esc(def)}">${esc(def)}</p>
+    <div class="scroller" tabindex="0" aria-label="Diagrama, desliza para ver tudo">${diagramSvg(p.d)}</div>
+    ${legend(p.d)}
+    ${p.note ? `<p class="note"><b>${esc(p.note[0])}</b> ${esc(p.note[1])}</p>` : ''}
+    ${factsHtml(p)}
+    ${also}
+    ${flowNav(id)}`;
+}
+
+function wire() {
+  const svg = app.querySelector('svg.dia');
+  const hint = document.getElementById('hint');
+  const clear = () => {
+    svg.classList.remove('hl');
+    svg.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
+    hint.textContent = hint.dataset.default;
+  };
+  const show = g => {
+    const id = g.dataset.id;
+    svg.classList.add('hl');
+    svg.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
+    g.classList.add('on');
+    svg.querySelectorAll(`.edge[data-a="${id}"],.edge[data-b="${id}"]`).forEach(e => {
+      e.classList.add('on');
+      svg.querySelector(`.node[data-id="${e.dataset.a === id ? e.dataset.b : e.dataset.a}"]`).classList.add('on');
+    });
+    const to = g.querySelector('a')?.dataset.to;
+    hint.textContent = to ? firstSentence(PAGES[to].sum) || hint.dataset.default : hint.dataset.default;
+  };
+  svg.querySelectorAll('.node').forEach(g => {
+    g.addEventListener('mouseenter', () => show(g));
+    g.addEventListener('mouseleave', clear);
+    g.addEventListener('focusin', () => show(g));
+    g.addEventListener('focusout', clear);
+    g.addEventListener('click', () => {
+      const r = g.getBoundingClientRect();
+      origin = [r.left + r.width / 2, r.top + r.height / 2];
+    });
+  });
+}
+
+function render() {
+  const raw = location.hash.replace(/^#\/?/, '');
+  const id = PAGES[raw] ? raw : 'root';
+  const prev = current;
+  current = id;
+  document.title = id === 'root' ? 'Percurso da Encomenda mista · Decathlon' : `${PAGES[id].title} · Percurso da Encomenda mista`;
+  app.innerHTML = pageHtml(id);
+  wire();
+  window.scrollTo(0, 0);
+  if (prev === null) return;
+
+  const descending = depth(id) >= depth(prev);
+  app.classList.remove('enter-down', 'enter-up');
+  void app.offsetWidth;
+  const m = app.getBoundingClientRect();
+  app.style.transformOrigin = descending && origin ? `${origin[0] - m.left}px ${origin[1] - m.top}px` : '50% 120px';
+  app.classList.add(descending ? 'enter-down' : 'enter-up');
+  origin = null;
+
+  const back = !descending && app.querySelector(`a[data-to="${prev}"]`);
+  if (back) {
+    back.focus({ preventScroll: true });
+    back.closest('.node').classList.add('came');
+  } else {
+    app.querySelector('h1').focus({ preventScroll: true });
+  }
+}
+
+addEventListener('hashchange', render);
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !PAGES[current].parent) return;
+  const up = PAGES[current].parent;
+  location.hash = up === 'root' ? '#/' : `#/${up}`;
+});
+render();
+</script>
+</body>
+</html>
