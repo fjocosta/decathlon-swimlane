@@ -162,12 +162,13 @@ const PAGES = {
     d: {
       lanes: lanes('c', 'w', 'l', 'p', 'v', 'm'),
       cols: [['Passo 1', 'Pedido'], ['Passo 2', 'Reserva'], ['Passo 3', 'Preparação'],
-             ['Passo 4', 'Confirmação'], ['Passo 5', 'Entrega'], ['Passo 6', 'Fecho']],
+             ['Passo 4', 'Confirmação'], ['Passo 5', 'Entrega'], ['Passo 6', 'Fecho'], ['Se falhar', 'Resultado']],
       nodes: [
         ['c1', 'c', 0, 'Escolhe ténis\n+ colete e paga'],
         ['w1', 'w', 0, 'Cria a encomenda\ne cobra'],
         ['p1', 'p', 1, 'Reserva o stock\nda loja (RFID)'],
-        ['l1', 'l', 2, 'Picking e aviso\n«pronto»'],
+        ['l1', 'l', 2, 'Picking e marca\n«pronto»'],
+        ['n1', 'w', 3, 'Avisa que está\npronto (48 h)'],
         ['v1', 'v', 2, 'Recebe a ordem\ndo colete\n(via Mirakl)', { h: 1 }],
         ['v2', 'v', 3, 'Vendedor\nconfirma?', { s: 'd', h: 1 }],
         ['c2', 'c', 4, 'Levanta os\nténis em loja'],
@@ -177,13 +178,15 @@ const PAGES = {
         ['x1', 'm', 4, 'Artigo cancelado\napós o pagamento', { c: 'alerta', h: 1 }],
         ['w2', 'w', 5, 'Confirmação\nde Envio'],
         ['c3', 'c', 5, 'Recebe o aviso\ne o colete', { h: 1 }],
-        ['m1', 'm', 5, 'Reembolsa o\nartigo e regista', { h: 1 }]
+        ['m1', 'm', 5, 'Reembolsa o\nartigo e regista', { h: 1 }],
+        ['x2', 'c', 6, 'Fica só com os\nténis e o\nreembolso', { c: 'alerta', h: 1 }],
+        ['melhoria', 'm', 6, 'Proposta: reservar\nantes de cobrar', { s: 'p' }]
       ],
       edges: [
-        ['c1', 'w1'], ['w1', 'p1', { r: 'hv' }], ['w1', 'v1'], ['p1', 'l1', { r: 'hv' }],
-        ['l1', 'c2', { dy: -10, t: 'aviso', lt: .25 }], ['l1', 'l2', { dy: 10 }], ['c2', 'l2'], ['l2', 'p2'],
+        ['c1', 'w1'], ['w1', 'p1', { r: 'hv' }], ['w1', 'v1', { t: 'já pago', lt: .5 }], ['p1', 'l1', { r: 'hv' }],
+        ['l1', 'n1'], ['n1', 'c2'], ['l1', 'l2', { dy: 10 }], ['c2', 'l2'], ['l2', 'p2'],
         ['v1', 'v2'], ['v2', 'v3', { t: 'sim' }], ['v2', 'x1', { x: 1, t: 'não', r: 'vh' }],
-        ['v3', 'w2'], ['w2', 'c3'], ['x1', 'm1']
+        ['v3', 'w2'], ['w2', 'c3'], ['x1', 'm1'], ['m1', 'x2', { x: 1 }], ['x2', 'melhoria', { x: 1, t: 'como evitar' }]
       ]
     }
   },
@@ -255,8 +258,8 @@ const PAGES = {
 
   /* Preparação -------------------------------------------------------------- */
   l1: {
-    parent: 'root', title: 'Picking e aviso «pronto»', who: 'Loja Decathlon', stage: 'Preparação', src: 'Click & Recolha, suporte.decathlon.pt (atualizado em 29/10/2026)',
-    sum: 'A loja prepara os ténis e marca a encomenda como pronta. O cliente tem 48 horas para levantar um artigo de stock em loja (5 dias se vier do armazém).',
+    parent: 'root', title: 'Picking e marca «pronto»', who: 'Loja Decathlon', stage: 'Preparação', src: 'Click & Recolha, suporte.decathlon.pt (atualizado em 29/10/2026)',
+    sum: 'A loja procura os ténis, embala-os e marca a encomenda como pronta. É esse estado que dispara o aviso ao cliente.',
     d: {
       lanes: lanes('w', 'l', 'p'),
       nodes: [
@@ -264,7 +267,7 @@ const PAGES = {
         ['b', 'l', 1, 'Procura o artigo\ne confirma'],
         ['q', 'l', 2, 'Encontrou?', { s: 'd' }],
         ['r', 'l', 3, 'Embala e marca\n«pronto»'],
-        ['s', 'w', 3, 'Avisa o cliente\n(48 h)'],
+        ['s', 'w', 3, 'Dispara o aviso\nao cliente'],
         ['o', 'p', 3, 'Corrige o stock\nno sistema', { h: 1 }]
       ],
       edges: [['a', 'b'], ['b', 'q'], ['q', 'r', { t: 'sim' }], ['r', 's'], ['q', 'o', { x: 1, t: 'não' }]]
@@ -273,6 +276,26 @@ const PAGES = {
       ['Entra', ['Reserva do artigo', 'Ordem de preparação']],
       ['Sai', ['Encomenda «pronta»', 'Aviso ao cliente com o prazo de levantamento']],
       ['Decisão que alimenta', ['Libertar o artigo para levantamento (operacional)']]
+    ]
+  },
+  n1: {
+    parent: 'root', title: 'Avisa que está pronto', who: 'Site e app Decathlon', stage: 'Confirmação', src: 'Click & Recolha, suporte.decathlon.pt (atualizado em 29/10/2026)',
+    sum: 'Quando a loja marca a encomenda como pronta, a Decathlon comunica a disponibilidade ao cliente. A partir desse aviso, o cliente tem 48 horas para levantar um artigo de stock em loja (5 dias se vier do armazém).',
+    d: {
+      lanes: lanes('c', 'w', 'l'),
+      nodes: [
+        ['a', 'l', 0, 'Marca\n«pronto»'],
+        ['b', 'w', 1, 'Comunica a\ndisponibilidade'],
+        ['c', 'c', 2, 'Recebe o aviso'],
+        ['d', 'c', 3, 'Levanta os ténis\n(48 h)']
+      ],
+      edges: [['a', 'b'], ['b', 'c'], ['c', 'd']]
+    },
+    note: ['Fonte e limite.', 'Um terceiro pode levantar a encomenda se o cliente lhe enviar o e-mail de confirmação. O canal do aviso ao cliente (e-mail, SMS ou notificação da app) não está confirmado nas fontes e é uma hipótese.'],
+    facts: [
+      ['Entra', ['Encomenda marcada «pronto» pela loja']],
+      ['Sai', ['Aviso de disponibilidade ao cliente', 'Prazo de 48 h para levantar']],
+      ['Decisão que alimenta', ['Quando ir à loja (cliente)', '~Reposição do artigo se não for levantado (operacional)']]
     ]
   },
   v1: {
