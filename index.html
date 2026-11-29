@@ -386,19 +386,19 @@ const PAGES = {
   },
   melhoria: {
     parent: 'x1', title: 'Proposta: validar o stock do vendedor antes de cobrar', who: 'Proposta de melhoria', stage: 'Solução', src: 'Proposta do grupo (não é o processo atual)',
-    sum: 'Em vez de cobrar e só depois saber se o vendedor tem o artigo, o site pede ao vendedor uma reserva em tempo real. Se não houver reserva, avisa o cliente antes de pagar e propõe alternativa.',
+    sum: 'Não basta consultar o stock em tempo real: o artigo tem de ficar reservado antes da cobrança. O site consulta a disponibilidade, cria uma reserva temporária, espera a confirmação do vendedor e só então cobra. Se não houver reserva, avisa o cliente antes de pagar e propõe alternativa.',
     d: {
       lanes: lanes('c', 'w', 'v'),
       nodes: [
         ['a', 'c', 0, 'Escolhe\nos artigos'],
-        ['b', 'w', 1, 'Pede reserva\nem tempo real', { h: 1 }],
+        ['b', 'w', 1, 'Consulta e cria\nreserva temporária', { h: 1 }],
         ['q', 'v', 2, 'Reserva\nconfirmada?', { s: 'd' }],
         ['r', 'w', 3, 'Cobra e cria\na encomenda'],
         ['o', 'c', 3, 'Vê o aviso\nantes de pagar']
       ],
       edges: [['a', 'b'], ['b', 'q'], ['q', 'r', { t: 'sim' }], ['q', 'o', { x: 1, t: 'não' }]]
     },
-    note: ['Proposta.', 'Alternativas rejeitadas: manter as atualizações de stock em lote, porque perpetuam o desfasamento; e passar o stock dos vendedores para armazéns próprios, por inviabilidade económica. Riscos: dependência da Mirakl e baixa maturidade técnica de pequenos vendedores.'],
+    note: ['Proposta.', 'Quatro operações: consultar a disponibilidade, criar uma reserva temporária, receber a confirmação do vendedor e só então cobrar. A reserva tem prazo de validade: se a compra não se concretizar, expira e o stock é libertado automaticamente. Alternativas rejeitadas: manter as atualizações em lote, porque não resolvem o desfasamento do stock; e passar o stock dos vendedores para armazéns próprios, que exige investimento, espaço e logística. Riscos: dependência da Mirakl e baixa maturidade técnica de pequenos vendedores.'],
     facts: [
       ['Entra', ['Reserva pedida ao vendedor antes do pagamento']],
       ['Sai', ['Cobrança só com o artigo reservado']],
