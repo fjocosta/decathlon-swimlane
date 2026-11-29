@@ -174,10 +174,10 @@ const PAGES = {
         ['c2', 'c', 4, 'Levanta os\nténis em loja'],
         ['l2', 'l', 4, 'Entrega os ténis\ne confirma'],
         ['p2', 'p', 4, 'Baixa o stock\nda loja'],
-        ['v3', 'v', 4, 'Expede o colete\n(transportadora)', { h: 1 }],
+        ['v3', 'v', 4, 'Expede o colete\npara casa'],
         ['x1', 'm', 4, 'Artigo cancelado\napós o pagamento', { c: 'alerta', h: 1 }],
         ['w2', 'w', 5, 'Confirmação\nde Envio'],
-        ['c3', 'c', 5, 'Recebe o aviso\ne o colete', { h: 1 }],
+        ['c3', 'c', 5, 'Recebe o colete\nem casa'],
         ['m1', 'm', 5, 'Reembolsa o\nartigo e regista', { h: 1 }],
         ['x2', 'c', 6, 'Fica só com os\nténis e o\nreembolso', { c: 'alerta', h: 1 }],
         ['melhoria', 'm', 6, 'Proposta: reservar\nantes de cobrar', { s: 'p' }]
@@ -193,22 +193,22 @@ const PAGES = {
 
   /* Pedido ---------------------------------------------------------------- */
   w1: {
-    parent: 'root', title: 'Cria a encomenda e cobra', who: 'Site e app Decathlon', stage: 'Pedido', src: 'Condições Gerais de Venda, decathlon.pt',
+    parent: 'root', title: 'Cria a encomenda e cobra', who: 'Site e app Decathlon', stage: 'Pedido', src: 'Condições Gerais de Venda, decathlon.pt; apoio ao cliente Decathlon (Marketplace)',
     sum: 'O Rui paga num só checkout um par de ténis vendido pela Decathlon e um colete de um vendedor externo. As Condições Gerais preveem estas encomendas mistas e dizem que o contrato só fica formalizado com a Confirmação de Envio.',
     d: {
       lanes: lanes('c', 'w'),
       nodes: [
-        ['a', 'c', 0, 'Escolhe recolha\nem loja (site\nou app)', { h: 1 }],
+        ['a', 'c', 0, 'Escolhe recolha\nem loja para\nos ténis'],
         ['b', 'w', 0, 'Valida o\ncarrinho misto'],
         ['c', 'w', 1, 'Cobra tudo num\nsó pagamento', { h: 1 }],
         ['d', 'w', 2, 'Cria a encomenda\ncom artigos por\nvendedor', { h: 1 }]
       ],
       edges: [['a', 'b'], ['b', 'c'], ['c', 'd']]
     },
-    note: ['Por testar.', 'O cliente pode encomendar pelo site ou pela app; assumimos que ambos usam o mesmo sistema de encomendas (hipótese). Falta confirmar, no site e na app, se, com um artigo de loja e um de vendedor externo no mesmo carrinho, o checkout deixa escolher a recolha em loja só para os artigos da Decathlon. Nenhuma página oficial consultada o afirma nem o exclui.'],
+    note: ['Apoio ao cliente Decathlon.', '«Ainda não é possível selecionar uma loja como ponto de entrega de encomendas Marketplace»: estes artigos só podem ser entregues ao domicílio. Numa encomenda mista, os ténis podem ir para recolha em loja e o colete segue para casa, com portes cobrados por vendedor. Assumimos que o site e a app usam o mesmo sistema de encomendas (hipótese).'],
     facts: [
       ['Entra', ['Carrinho com artigos Decathlon e de terceiros', 'Escolha de recolha ou entrega']],
-      ['Sai', ['Encomenda com os artigos agrupados por vendedor', '~Um só pagamento para todos os artigos']],
+      ['Sai', ['Encomenda com os artigos agrupados por vendedor', 'Colete só com entrega ao domicílio', 'Portes cobrados por vendedor', '~Um só pagamento para todos os artigos']],
       ['Decisão que alimenta', ['Aceitar o pedido e dividir a execução (operacional)']]
     ]
   },
@@ -346,14 +346,14 @@ const PAGES = {
     d: {
       lanes: lanes('c', 'w', 'v'),
       nodes: [
-        ['a', 'v', 0, 'Expede e\ninforma o site', { h: 1 }],
+        ['a', 'v', 0, 'Expede e envia\no seguimento'],
         ['b', 'w', 1, 'Emite a\nConfirmação\nde Envio'],
         ['c', 'w', 2, 'Formaliza o\ncontrato do artigo'],
         ['d', 'c', 2, 'Recebe o aviso']
       ],
       edges: [['a', 'b'], ['b', 'c'], ['b', 'd']]
     },
-    note: ['Condições Gerais.', 'Só o vendedor é parte contratante dos seus artigos, e a Decathlon é o ponto de contacto no pós-venda. Se não houver solução em 12 dias úteis, a Decathlon pode atuar em nome do vendedor. Este último ponto vem de um resumo automático da página e convém confirmá-lo no texto.'],
+    note: ['Condições Gerais e apoio ao cliente.', 'Só o vendedor é parte contratante da sua venda. Segundo o apoio ao cliente, faturação, expedição, entrega e serviço ao cliente são responsabilidade do vendedor; o cliente recebe o número de seguimento quando a encomenda sai do armazém do vendedor. As devoluções de artigos de Marketplace não se fazem nas lojas Decathlon.'],
     facts: [
       ['Entra', ['Expedição do vendedor']],
       ['Sai', ['Contrato formalizado por artigo', 'Aviso ao cliente']],
@@ -377,7 +377,7 @@ const PAGES = {
       ],
       edges: [['a', 'b'], ['b', 'c'], ['b', 'd'], ['d', 'e'], ['d', 'f']]
     },
-    note: ['Facto e hipótese.', 'Há reclamações públicas de clientes sobre encomendas divididas e atrasos. O cancelamento de um artigo de Marketplace depois do pagamento é o cenário que escolhemos para o modelo, e não um caso comprovado da Decathlon.'],
+    note: ['Facto e hipótese.', 'Confirmado: o cliente não pode resolver na loja. Os artigos de Marketplace não são entregues nem devolvidos nas lojas, e o cancelamento passa pelo apoio, que verifica com o vendedor. Hipótese: o vendedor cancelar depois do pagamento por falta de stock, que é o cenário que escolhemos para o modelo.'],
     facts: [
       ['Entra', ['Cancelamento do artigo pelo vendedor']],
       ['Sai', ['Reembolso do artigo', 'Cliente informado']],
@@ -611,7 +611,7 @@ function pageHtml(id) {
       ${legend(p.d)}
       <footer class="foot">
         <p>ERP: Enterprise Resource Planning (Planeamento de Recursos Empresariais). RFID: Radio-Frequency Identification (identificação por radiofrequência). Tracejado: exceção.</p>
-        <p>Modelo ilustrativo. Públicos e confirmados: as Condições Gerais de Venda (encomendas mistas e Confirmação de Envio), os prazos de levantamento do Click &amp; Recolha, o Marketplace em Mirakl e o RFID nos artigos de marca própria. A forma como os sistemas se ligam e o cancelamento após o pagamento são hipóteses de trabalho, não informação da Decathlon.</p>
+        <p>Modelo ilustrativo. Públicos e confirmados: as Condições Gerais de Venda (encomendas mistas e Confirmação de Envio), os prazos de levantamento do Click &amp; Recolha, o Marketplace em Mirakl, a entrega só ao domicílio, os portes por vendedor e a devolução fora das lojas dos artigos de Marketplace, e o RFID nos artigos de marca própria. A forma como os sistemas se ligam e o cancelamento após o pagamento são hipóteses de trabalho, não informação da Decathlon.</p>
       </footer>`;
   }
   const meta = [p.who && `<b>${esc(p.who)}</b>`, p.stage && esc(p.stage), p.when && esc(p.when)].filter(Boolean).join(' · ');
